@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programa de Fidelidade - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⭐ Fidelidade</h1>
+            <div class="user-info" id="userInfo"></div>
+            <div>
+    <a href="carrinho.html">🛒 Carrinho</a>
+    <a href="fidelidade.html">⭐ Pontos</a>
+    <a href="perfil.html">👤 Perfil</a>
+    <a href="cardapio.html">📋 Cardápio</a>
+    <span id="adminLink"></span>
+    <button class="logout-btn" id="logoutBtn">Sair</button>
+</div>
+        </header>
+
+        <div class="card">
+            <h3>Seus pontos</h3>
+            <p id="saldoPontos"></p>
+            <p>A cada R$1 gasto, você acumula 1 ponto. A cada 50 pontos, resgate R$5 de desconto no seu próximo pedido.</p>
+            <button id="resgatarBtn">Resgatar R$5 (50 pontos)</button>
+        </div>
+
+        <div class="card">
+            <h3>Histórico de pedidos</h3>
+            <div id="historico"></div>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+   <script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/fidelidade.js"></script>
+<script src="js/orders.js"></script>
+<script>
+    
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'index.html';
+        document.getElementById('userInfo').innerText = `Olá, ${user.nome}`;
+        document.getElementById('logoutBtn').onclick = logout;
+
+            // Mostrar link do Admin apenas para usuários admin
+    if (user.isAdmin) {
+        document.getElementById('adminLink').innerHTML = '<a href="admin.html">👑 Admin</a>';
+    }
+
+        const pontos = getPontosUsuario();
+        document.getElementById('saldoPontos').innerHTML = `<strong>${pontos} pontos</strong>`;
+
+        document.getElementById('resgatarBtn').onclick = () => {
+            resgatarDesconto(50, 5);
+            window.location.reload();
+        };
+
+        const pedidos = getPedidos();
+        const histDiv = document.getElementById('historico');
+        if (pedidos.length === 0) {
+            histDiv.innerHTML = '<p>Você ainda não fez nenhum pedido.</p>';
+        } else {
+            let html = '<ul>';
+            pedidos.forEach(p => {
+                html += `<li>Pedido #${p.id} - R$ ${p.total.toFixed(2)} - Pontos: ${p.pontosGanhos} - Status: ${p.status}</li>`;
+            });
+            html += '</ul>';
+            histDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

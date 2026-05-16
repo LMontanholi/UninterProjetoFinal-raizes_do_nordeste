@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #c84b31;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            th, td { font-size: 0.7rem; padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👨‍💼 Painel do Gerente</h1>
+            <div class="user-info" id="userInfo"></div>
+            <button class="logout-btn" id="logoutBtn">Sair</button>
+        </header>
+
+        <div class="card">
+            <div class="flex">
+                <button id="exportarCSVBtn">Exportar CSV</button>
+                <button id="refreshBtn">Atualizar</button>
+            </div>
+            <table id="tabela-pedidos">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        const user = getCurrentUser();
+        if (!user || !user.isAdmin) {
+            alert('Acesso negado. Área restrita a administradores.');
+            window.location.href = 'index.html';
+        }
+        document.getElementById('userInfo').innerText = `Admin: ${user.nome}`;
+        document.getElementById('logoutBtn').onclick = logout;
+
+        function carregar() {
+            carregarPedidosAdmin();
+        }
+        carregar();
+        document.getElementById('exportarCSVBtn').onclick = exportarCSVPedidos;
+        document.getElementById('refreshBtn').onclick = () => carregar();
+    </script>
+</body>
+</html>

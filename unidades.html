@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escolha a unidade - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Raízes do Nordeste</h1>
+            <div class="user-info" id="userInfo"></div>
+            <div>
+                <span id="adminLink"></span>
+                <button class="logout-btn" id="logoutBtn">Sair</button>
+            </div>
+        </header>
+
+        <div class="card">
+            <h2>📍 Escolha a unidade</h2>
+            <p>Selecione a loja mais próxima para ver o cardápio.</p>
+            <div class="flex">
+                <button id="btnCentro" class="unidade-btn" data-unidade="centro" style="background-color: #c84b31;">Unidade Centro</button>
+                <button id="btnNorte" class="unidade-btn" data-unidade="norte" style="background-color: #ecb365;">Unidade Norte</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const user = getCurrentUser();
+        if (!user) {
+            window.location.href = 'index.html';
+        }
+        // Exibir nome do usuário
+        document.getElementById('userInfo').innerText = `Olá, ${user.nome}`;
+        document.getElementById('logoutBtn').onclick = logout;
+
+        // Mostrar link Admin se for admin
+        if (user.isAdmin) {
+            document.getElementById('adminLink').innerHTML = '<a href="admin.html">👑 Admin</a>';
+        }
+
+        // Eventos para os botões de unidade
+        const btnCentro = document.getElementById('btnCentro');
+        const btnNorte = document.getElementById('btnNorte');
+
+        function selecionarUnidade(unidade) {
+            localStorage.setItem('unidadeAtual', unidade);
+            window.location.href = 'cardapio.html';
+        }
+
+        btnCentro.addEventListener('click', () => selecionarUnidade('centro'));
+        btnNorte.addEventListener('click', () => selecionarUnidade('norte'));
+    </script>
+</body>
+</html>

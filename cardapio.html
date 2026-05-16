@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Cardápio</h1>
+            <div class="user-info" id="userInfo"></div>
+            <div>
+    <a href="carrinho.html">🛒 Carrinho</a>
+    <a href="fidelidade.html">⭐ Pontos</a>
+    <a href="perfil.html">👤 Perfil</a>
+    <a href="cardapio.html">📋 Cardápio</a>
+    <span id="adminLink"></span>
+    <button class="logout-btn" id="logoutBtn">Sair</button>
+</div>
+        </header>
+
+        <div class="card">
+            <h2 id="unidadeTitulo"></h2>
+            <div id="cardapioLista" class="grid-cardapio"></div>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'index.html';
+        document.getElementById('userInfo').innerText = `Olá, ${user.nome}`;
+        document.getElementById('logoutBtn').onclick = logout;
+
+            // Mostrar link do Admin apenas para usuários admin
+    if (user.isAdmin) {
+        document.getElementById('adminLink').innerHTML = '<a href="admin.html">👑 Admin</a>';
+    }
+
+        const unidade = localStorage.getItem('unidadeAtual') || 'centro';
+        const nomeUnidade = unidade === 'centro' ? 'Centro' : 'Norte';
+        document.getElementById('unidadeTitulo').innerText = `Cardápio - Unidade ${nomeUnidade}`;
+
+        // Dados mockados
+        const cardapio = {
+            centro: [
+                { id: 1, nome: "Pastel de Carne", preco: 12.0, combo: false, descricao: "Pastel crocante com carne moída" },
+                { id: 2, nome: "Caldo de Cana", preco: 8.0, combo: false, descricao: "Geladinho e natural" },
+                { id: 3, nome: "Combo Nordeste", preco: 25.0, combo: true, descricao: "Pastel + Suco + Sobremesa (10% OFF)" }
+            ],
+            norte: [
+                { id: 4, nome: "Cuscuz com Ovo", preco: 10.0, combo: false, descricao: "Cuscuz de milho com ovo frito" },
+                { id: 5, nome: "Suco de Cajá", preco: 7.0, combo: false, descricao: "Suco natural de cajá" },
+                { id: 6, nome: "Combo Raízes", preco: 22.0, combo: true, descricao: "Cuscuz + Suco + Tapioca (10% OFF)" }
+            ]
+        };
+
+        const itens = cardapio[unidade];
+        const container = document.getElementById('cardapioLista');
+        itens.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'item-cardapio';
+            div.innerHTML = `
+                <h3>${item.nome}</h3>
+                <p>${item.descricao}</p>
+                <div class="preco">R$ ${item.preco.toFixed(2)}</div>
+                ${item.combo ? '<span class="badge-promo">🎉 COMBO - 10% OFF</span>' : ''}
+                <button class="add-btn" data-id="${item.id}" data-nome="${item.nome}" data-preco="${item.preco}" data-combo="${item.combo}">Adicionar ao carrinho</button>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = {
+                    id: parseInt(btn.dataset.id),
+                    nome: btn.dataset.nome,
+                    preco: parseFloat(btn.dataset.preco),
+                    combo: btn.dataset.combo === 'true'
+                };
+                adicionarItemCarrinho(item);
+                alert(`${item.nome} adicionado ao carrinho!`);
+            });
+        });
+    </script>
+</body>
+</html>

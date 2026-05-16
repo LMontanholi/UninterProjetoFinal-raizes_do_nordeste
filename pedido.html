@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status do pedido - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .status-step {
+            text-align: center;
+            flex: 1;
+            padding: 8px;
+            border-bottom: 3px solid #ccc;
+        }
+        .status-step.active {
+            border-bottom-color: #c84b31;
+            font-weight: bold;
+            color: #c84b31;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 Acompanhe seu pedido</h1>
+            <div class="user-info" id="userInfo"></div>
+            <div>
+    <a href="carrinho.html">🛒 Carrinho</a>
+    <a href="fidelidade.html">⭐ Pontos</a>
+    <a href="perfil.html">👤 Perfil</a>
+    <a href="cardapio.html">📋 Cardápio</a>
+    <span id="adminLink"></span>
+    <button class="logout-btn" id="logoutBtn">Sair</button>
+</div>
+        </header>
+
+        <div class="card" id="pedidoInfo"></div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/orders.js"></script>
+    <script>
+        const user = getCurrentUser();
+        if (!user) window.location.href = 'index.html';
+        document.getElementById('userInfo').innerText = `Olá, ${user.nome}`;
+        document.getElementById('logoutBtn').onclick = logout;
+
+            // Mostrar link do Admin apenas para usuários admin
+    if (user.isAdmin) {
+        document.getElementById('adminLink').innerHTML = '<a href="admin.html">👑 Admin</a>';
+    }
+
+        let pedido = getUltimoPedido();
+        if (!pedido) {
+            document.getElementById('pedidoInfo').innerHTML = '<p>Nenhum pedido encontrado. <a href="cardapio.html">Faça um pedido</a></p>';
+        } else {
+            const statusLista = ['Recebido', 'Em preparo', 'Pronto', 'Entregue'];
+            const statusIndex = statusLista.indexOf(pedido.status);
+
+            let html = `<h3>Pedido #${pedido.id}</h3>
+                        <p>Data: ${new Date(pedido.data).toLocaleString()}</p>
+                        <p>Total: R$ ${pedido.total.toFixed(2)}</p>
+                        <p>Pontos ganhos: ${pedido.pontosGanhos}</p>
+                        <div class="status-bar">`;
+            statusLista.forEach((s, idx) => {
+                html += `<div class="status-step ${idx <= statusIndex ? 'active' : ''}">${s}</div>`;
+            });
+            html += `</div>`;
+            document.getElementById('pedidoInfo').innerHTML = html;
+
+            // Simular evolução automática a cada 10 segundos (apenas para demonstração)
+            if (pedido.status !== 'Entregue') {
+                let interval = setInterval(() => {
+                    const pedidoAtual = getUltimoPedido();
+                    if (!pedidoAtual) return clearInterval(interval);
+                    const idxAtual = statusLista.indexOf(pedidoAtual.status);
+                    if (idxAtual < statusLista.length - 1) {
+                        const novoStatus = statusLista[idxAtual + 1];
+                        atualizarStatusPedido(user.id, pedidoAtual.id, novoStatus);
+                        window.location.reload();
+                    } else {
+                        clearInterval(interval);
+                    }
+                }, 10000);
+            }
+        }
+    </script>
+</body>
+</html>

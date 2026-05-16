@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento - Raízes do Nordeste</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💳 Pagamento</h1>
+            <div class="user-info" id="userInfo"></div>
+            <button class="logout-btn" id="logoutBtn">Sair</button>
+        </header>
+
+        <div class="card" id="resumoPedido"></div>
+
+        <div class="card">
+            <h3>Simulação de pagamento externo</h3>
+            <p>Para fins de demonstração, o pagamento será simulado. Nenhum dado real é processado.</p>
+            <label class="checkbox-label">
+                <input type="checkbox" id="lgpdPagamento"> Eu confirmo que li e aceito a Política de Privacidade (LGPD) da Rede Raízes do Nordeste.
+            </label>
+            <button id="confirmarPagamentoBtn">Confirmar pagamento</button>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/orders.js"></script>
+   <script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/orders.js"></script>
+<script>
+    const user = getCurrentUser();
+    if (!user || user.visitante) {
+        alert('Visitante não pode finalizar pedido. Faça login.');
+        window.location.href = 'index.html';
+    }
+    document.getElementById('userInfo').innerText = `Olá, ${user.nome}`;
+    document.getElementById('logoutBtn').onclick = logout;
+
+    // Mostrar link Admin se for admin
+    if (user.isAdmin) {
+        document.getElementById('adminLink').innerHTML = '<a href="admin.html">👑 Admin</a>';
+    }
+
+    const carrinho = getCarrinho();
+    let { subtotal, desconto: descontoCombo, total, temCombo } = calcularTotais();
+    let descontoPontos = getDescontoPontos();
+    let totalFinal = total - descontoPontos;
+    if (totalFinal < 0) totalFinal = 0;
+
+    const resumoDiv = document.getElementById('resumoPedido');
+    let itensHtml = '<h3>Resumo do pedido</h3><ul>';
+    carrinho.forEach(item => {
+        itensHtml += `<li>${item.nome} x ${item.quantidade} = R$ ${(item.preco * item.quantidade).toFixed(2)}</li>`;
+    });
+    itensHtml += `</ul><hr>`;
+    itensHtml += `<p>Subtotal: R$ ${subtotal.toFixed(2)}</p>`;
+    if (temCombo) itensHtml += `<p>Desconto combo (10%): -R$ ${descontoCombo.toFixed(2)}</p>`;
+    if (descontoPontos > 0) itensHtml += `<p style="color: green;">Desconto fidelidade: -R$ ${descontoPontos.toFixed(2)}</p>`;
+    itensHtml += `<h3>Total a pagar: R$ ${totalFinal.toFixed(2)}</h3>`;
+    resumoDiv.innerHTML = itensHtml;
+
+    document.getElementById('confirmarPagamentoBtn').onclick = () => {
+        if (!document.getElementById('lgpdPagamento').checked) {
+            alert('Você precisa aceitar os termos LGPD para finalizar o pagamento.');
+            return;
+        }
+        if (carrinho.length === 0) {
+            alert('Carrinho vazio. Adicione itens antes de pagar.');
+            window.location.href = 'cardapio.html';
+            return;
+        }
+        // Simular envio para gateway externo
+        const confirmado = confirm(`Simulação de pagamento externo. Valor: R$ ${totalFinal.toFixed(2)}. Confirmar pagamento?`);
+        if (!confirmado) return;
+
+        // Pontos ganhos (1 ponto por real, sem contar desconto de pontos)
+        const pontosGanhos = Math.floor(totalFinal);
+        const pedido = criarPedido(carrinho, totalFinal, pontosGanhos, 'simulado');
+        if (pedido) {
+            limparCarrinho();
+            limparDescontoPontos(); // limpa desconto de pontos após uso
+            alert(`Pedido #${pedido.id} realizado com sucesso! Você ganhou ${pontosGanhos} pontos.`);
+            window.location.href = 'pedido.html';
+        }
+    };
+</script>
+</body>
+</html>

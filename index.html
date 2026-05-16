@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raízes do Nordeste - Peça online</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Raízes do Nordeste</h1>
+            <p>Sabor autêntico em cada pedaço</p>
+        </header>
+
+        <div class="card">
+            <h2>Bem-vindo!</h2>
+            <p>Faça login ou cadastre-se para começar a pedir.</p>
+            <div class="flex">
+                <button id="btnShowLogin">Entrar</button>
+                <button id="btnShowCadastro" class="secondary">Criar conta</button>
+                <button id="btnVisitante" class="secondary">Navegar como visitante</button>
+            </div>
+
+            <!-- Formulário de Login -->
+            <div id="loginForm" style="display: none; margin-top: 20px;">
+                <input type="email" id="loginEmail" placeholder="E-mail">
+                <input type="password" id="loginSenha" placeholder="Senha">
+                <button id="btnLogin">Entrar</button>
+            </div>
+
+            <!-- Formulário de Cadastro -->
+            <div id="cadastroForm" style="display: none; margin-top: 20px;">
+                <input type="text" id="cadNome" placeholder="Nome completo">
+                <input type="email" id="cadEmail" placeholder="E-mail">
+                <input type="password" id="cadSenha" placeholder="Senha">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="lgpdConsent"> Eu li e aceito a <a href="#" target="_blank">Política de Privacidade (LGPD)</a>. Meus dados serão usados apenas para processar pedidos e programa de fidelidade.
+                </label>
+                <button id="btnCadastrar">Cadastrar</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 Raízes do Nordeste - RU: 4702344</p>
+        </footer>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Elementos
+        const loginDiv = document.getElementById('loginForm');
+        const cadastroDiv = document.getElementById('cadastroForm');
+        document.getElementById('btnShowLogin').onclick = () => { loginDiv.style.display = 'block'; cadastroDiv.style.display = 'none'; };
+        document.getElementById('btnShowCadastro').onclick = () => { cadastroDiv.style.display = 'block'; loginDiv.style.display = 'none'; };
+        document.getElementById('btnVisitante').onclick = () => modoVisitante();
+
+        document.getElementById('btnLogin').onclick = () => {
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            if (login(email, senha)) {
+                window.location.href = 'unidades.html';
+            }
+        };
+        document.getElementById('btnCadastrar').onclick = () => {
+            const nome = document.getElementById('cadNome').value;
+            const email = document.getElementById('cadEmail').value;
+            const senha = document.getElementById('cadSenha').value;
+            const aceite = document.getElementById('lgpdConsent').checked;
+            if (cadastrarUsuario(nome, email, senha, aceite)) {
+                window.location.href = 'unidades.html';
+            }
+        };
+    </script>
+    <!-- Banner LGPD / Cookies -->
+<div id="lgpdBanner" style="position: fixed; bottom: 0; left: 0; right: 0; background: #2d2b2a; color: white; padding: 16px; text-align: center; z-index: 1000; display: none;">
+    <p style="margin-bottom: 8px;">🍪 Utilizamos cookies e dados pessoais para melhorar sua experiência, processar pedidos e oferecer o programa de fidelidade. <a href="#" style="color: #ecb365;">Saiba mais (LGPD)</a></p>
+    <button id="aceitarLGPDBtn" style="background: #c84b31; border: none; padding: 8px 24px; border-radius: 30px; color: white; cursor: pointer;">Aceitar</button>
+</div>
+<script>
+    // Verifica se já aceitou
+    if (!localStorage.getItem('lgpd_consentido')) {
+        document.getElementById('lgpdBanner').style.display = 'block';
+        document.getElementById('aceitarLGPDBtn').onclick = () => {
+            localStorage.setItem('lgpd_consentido', 'true');
+            document.getElementById('lgpdBanner').style.display = 'none';
+        };
+    }
+</script>
+</body>
+</html>
